@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalle del Ejercicio</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      padding-bottom: 50px;
+    }
+
+    header {
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      background: #1a1a1a;
+      border-bottom: 1px solid #333;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+    }
+
+    .image {
+      width: 100%;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px #00000055;
+    }
+
+    .info {
+      margin-top: 20px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #333;
+      border-radius: 8px;
+      margin: 4px 4px 4px 0;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      width: 100%;
+      background: #ff4d4d;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <header>🏋️ Detalle del Ejercicio</header>
+
+  <div class="container">
+    <div id="content">Cargando...</div>
+  </div>
+
+  <script>
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+
+      if (!id) {
+        document.getElementById("content").innerHTML = "ID no encontrado.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://v2.exercisedb.dev/api/v1/exercises/${id}`);
+        const json = await res.json();
+
+        if (!json.success) {
+          document.getElementById("content").innerHTML = "Ejercicio no encontrado.";
+          return;
+        }
+
+        const ex = json.data;
+
+        document.getElementById("content").innerHTML = `
+          <img class="image" src="${ex.imageUrl}" alt="${ex.name}" />
+
+          <div class="info">
+            <h2>${ex.name}</h2>
+
+            <h3>Equipamiento:</h3>
+            ${ex.equipments.map(e => `<span class="tag">${e}</span>`).join("")}
+
+            <h3>Partes del cuerpo:</h3>
+            ${ex.bodyParts.map(b => `<span class="tag">${b}</span>`).join("")}
+
+            <h3>Tipo:</h3>
+            <span class="tag">${ex.exerciseType}</span>
+          </div>
+
+          <button onclick="history.back()">⬅ Volver</button>
+        `;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("content").innerHTML = "Error al cargar el ejercicio.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

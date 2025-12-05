@@ -130,9 +130,12 @@
           card.className = "card";
 
           card.innerHTML = `
-            <img src="${ex.imageUrl}" alt="${ex.name}" />
-            <div class="card-title">${ex.name}</div>
+            <a href="exercise.html?id=${ex.exerciseId}" style="text-decoration:none;color:white;">
+              <img src="${ex.imageUrl}" alt="${ex.name}" />
+              <div class="card-title">${ex.name}</div>
+            </a>
           `;
+
 
           resultsDiv.appendChild(card);
         });
