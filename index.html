@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness App</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+    }
+
+    header {
+      padding: 20px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      background: #1a1a1a;
+      border-bottom: 1px solid #333;
+    }
+
+    .search-container {
+      padding: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 18px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .results {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px #00000055;
+      transition: transform .2s;
+    }
+
+    .card:hover {
+      transform: scale(1.03);
+    }
+
+    .card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+    }
+
+    .card-title {
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: center;
+      min-height: 50px;
+    }
+
+    .message {
+      text-align: center;
+      padding: 20px;
+      font-size: 18px;
+      opacity: .8;
+    }
+  </style>
+</head>
+
+<body>
+  <header>🏋️‍♂️ Fitness App</header>
+
+  <div class="search-container">
+    <input id="searchInput" placeholder="Buscar ejercicio (press, curl, etc)" />
+    <button onclick="searchExercises()">Buscar</button>
+  </div>
+
+  <div id="results" class="results"></div>
+  <div id="message" class="message"></div>
+
+  <script>
+    async function searchExercises() {
+      const query = document.getElementById("searchInput").value.trim();
+      const resultsDiv = document.getElementById("results");
+      const message = document.getElementById("message");
+
+      resultsDiv.innerHTML = "";
+      message.textContent = "Buscando...";
+
+      if (!query) {
+        message.textContent = "Escribe un ejercicio para buscar.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://v2.exercisedb.dev/api/v1/exercises/search?search=${query}`);
+        const json = await res.json();
+
+        if (!json.success || json.data.length === 0) {
+          message.textContent = "No se encontraron ejercicios.";
+          return;
+        }
+
+        message.textContent = "";
+
+        json.data.forEach(ex => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+            <img src="${ex.imageUrl}" alt="${ex.name}" />
+            <div class="card-title">${ex.name}</div>
+          `;
+
+          resultsDiv.appendChild(card);
+        });
+
+      } catch (error) {
+        message.textContent = "Error al buscar ejercicios.";
+        console.error(error);
+      }
+    }
+  </script>
+</body>
+</html>
